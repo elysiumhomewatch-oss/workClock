@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>WorkClock — Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&family=Syne:wght@400;500;600;700&family=Syne+Mono&display=swap" rel="stylesheet"/>
+    <style>
+        /* ===== DESIGN TOKENS ===== */
+        :root {
+        /* ══ MD Works Brand Tokens v1.0 ══════════════════════════ */
+        --md-black:      #0a0906;
+        --md-dark:       #110e09;
+        --md-surface:    #1a1610;
+        --md-panel:      #211c14;
+        --md-border:     #2c2619;
+        --md-border-lt:  #3d3526;
+        --md-faint:      #3d3526;
+        --md-gold-dk:    #7a5815;
+        --md-gold:       #c9943c;
+        --md-gold-lt:    #e8c87a;
+        --md-gold-pale:  #f5e4bb;
+        --md-gold-glow:  rgba(201,148,60,.12);
+        --md-cream:      #f0e6ce;
+        --md-muted:      #7a6d58;
+        --md-success:    #4caf7a;
+        --md-danger:     #c94c4c;
+        --md-info:       #4c8fc9;
+        --md-radius:     4px;
+        --md-radius-sm:  2px;
+        --md-radius-lg:  8px;
+
+        /* ── WorkClock variable aliases ────────────────────────── */
+        --bg:           var(--md-black);
+        --surface:      var(--md-surface);
+        --surface-2:    #15120c;
+        --surface-3:    var(--md-panel);
+        --border:       var(--md-border);
+        --border-hi:    var(--md-border-lt);
+        --accent:       var(--md-gold);
+        --accent-dim:   var(--md-gold-glow);
+        --accent-glow:  rgba(201,148,60,.22);
+        --text:         var(--md-cream);
+        --text-muted:   var(--md-muted);
+        --text-body:    rgba(240,230,206,.78);
+        --text-dim:     #3d3526;
+        --success:      var(--md-success);
+        --success-dim:  rgba(76,175,122,.12);
+        --danger:       var(--md-danger);
+        --danger-dim:   rgba(201,76,76,.12);
+        --warning:      var(--md-gold-lt);
+        --warning-dim:  rgba(232,200,122,.12);
+        --info:         var(--md-info);
+        --r-sm:         var(--md-radius);
+        --r:            var(--md-radius-lg);
+        --r-lg:         var(--md-radius-lg);
+        --r-xl:         12px;
+    }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: var(--bg);
+            font-family: 'Syne', sans-serif;
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 16px 40px;
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* ── APP HEADER ── */
+        .app-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.25rem 0.5rem 1.5rem;
+        }
+        .app-logo {
+            width: 44px; height: 44px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+        .app-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: var(--md-gold-lt);
+            line-height: 1;
+        }
+        .app-title span { color: var(--accent); }
+        .app-sub {
+            font-family: 'Syne Mono', monospace;
+            font-size: .68rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        /* ── SHELL ── */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: var(--r-xl);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 80px rgba(0,0,0,.55);
+            overflow: hidden;
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1rem;
+            gap: .15rem;
+        }
+        .tab-btn {
+            background: none; border: none;
+            padding: .95rem 1.1rem;
+            font-family: 'Syne', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: color .18s, border-color .18s;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        /* ── PANES ── */
+        .tab-pane { display: none; padding: 2rem; animation: slideIn .2s ease; }
+        .tab-pane.active { display: block; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            color: var(--md-gold-lt);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+        }
+
+        /* ── FORMS ── */
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .8rem;
+            align-items: flex-end;
+        }
+        .form-group { flex: 1; min-width: 145px; }
+
+        label {
+            display: block;
+            font-size: .67rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            color: var(--text-muted);
+            margin-bottom: .38rem;
+        }
+        .settings-label {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .9rem;
+            color: var(--text);
+            margin-bottom: .5rem;
+        }
+        .settings-label input[type="checkbox"] { width: 16px; height: 16px; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: .58rem .85rem;
+            background: var(--surface-3);
+            border: 1px solid var(--border-hi);
+            border-radius: var(--r-sm);
+            color: var(--text);
+            font-family: 'Syne', sans-serif;
+            font-size: .88rem;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+        select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236a7898' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right .7rem center; padding-right: 2rem; }
+        select option { background: #211c14; }
+        input[type="checkbox"] { width: auto; -webkit-appearance: auto; appearance: auto; accent-color: var(--accent); }
+        input[type="file"] { padding: .45rem; font-size: .82rem; color: var(--text-muted); cursor: pointer; }
+
+        /* ── BUTTONS ── */
+        button {
+            background: linear-gradient(135deg, var(--md-gold-dk), var(--md-gold));
+            color: #000;
+            border: none;
+            padding: .6rem 1.2rem;
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            font-size: .84rem;
+            transition: opacity .15s, transform .1s, box-shadow .15s;
+            white-space: nowrap;
+        }
+        button:hover  { opacity: .88; transform: translateY(-1px); box-shadow: 0 4px 14px var(--accent-glow); }
+        button:active { transform: translateY(0); }
+        button.secondary {
+            background: var(--surface-3);
+            color: var(--text);
+            border: 1px solid var(--border-hi);
+            box-shadow: none;
+        }
+        button.secondary:hover { box-shadow: none; background: var(--border); }
+        button.danger {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border: 1px solid rgba(240,80,96,.28);
+            box-shadow: none;
+        }
+        button.danger:hover { background: rgba(240,80,96,.22); box-shadow: none; }
+
+        /* ── TABLES ── */
+        .table-wrapper { overflow-x: auto; border-radius: var(--r); }
+        table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+        thead tr { background: var(--surface-3); }
+        th {
+            padding: .7rem 1rem;
+            text-align: left;
+            font-size: .66rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: .72rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.025); }
+        td canvas { display: block; border-radius: 4px; }
+
+        /* ── SCANNER ── */
+        .scanner-area {
+            background: #000;
+            border-radius: var(--r);
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .scanner-area::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(240,165,0,.07) 0%, transparent 65%);
+            pointer-events: none;
+        }
+        video, #scannerCanvas { width: 100%; max-width: 480px; border-radius: var(--r-sm); background: #000; display: block; margin: 0 auto .9rem; }
+        .scanner-btns { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-bottom: .8rem; }
+        #scanResult {
+            font-family: 'Syne Mono', monospace;
+            font-size: .82rem;
+            min-height: 2rem;
+            padding: .5rem 1rem;
+            border-radius: var(--r-sm);
+        }
+
+        /* ── ALERT / NOTE ── */
+        .alert {
+            background: var(--accent-dim);
+            border: 1px solid rgba(240,165,0,.2);
+            color: var(--accent);
+            padding: .65rem 1rem;
+            border-radius: var(--r-sm);
+            margin-top: .8rem;
+            font-size: .83rem;
+        }
+        .note-danger {
+            background: var(--danger-dim);
+            border: 1px solid rgba(240,80,96,.22);
+            color: var(--danger);
+            padding: .65rem 1rem;
+            border-radius: var(--r-sm);
+            margin-top: .8rem;
+            font-size: .83rem;
+        }
+
+        /* ── MONO DATA ── */
+        .mono { font-family: 'Syne Mono', monospace; }
+        .c-accent  { color: var(--accent); }
+        .c-success { color: var(--success); }
+        .c-danger  { color: var(--danger); }
+        .c-muted   { color: var(--text-muted); }
+
+        /* ── LIST ITEMS (allowances / deductions) ── */
+        .list-item {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .4rem .6rem;
+            background: var(--surface-3);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            margin-bottom: .4rem;
+        }
+        .list-item span { flex: 1; font-family: 'Syne Mono', monospace; font-size: .82rem; }
+
+        /* ── HR ── */
+        hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+        /* ── PAYROLL RESULTS ── */
+        #payrollResults { margin-top: 1.2rem; }
+        #payrollResults table { background: var(--surface-3); border-radius: var(--r); overflow: hidden; }
+        #payrollResults thead tr { background: rgba(0,0,0,.3); }
+
+        /* ── BACKUP ── */
+        .backup-row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+        #backupMsg { margin-top: .8rem; font-family: 'Syne Mono', monospace; font-size: .8rem; color: var(--success); }
+
+        /* ── SECTION SAVE BTN ── */
+        .save-btn { padding: .75rem 2rem; font-size: .9rem; margin-top: .5rem; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 700px) {
+            body { padding: 10px 8px 30px; }
+            .tab-btn { padding: .75rem .65rem; font-size: .74rem; }
+            .tab-pane { padding: 1.1rem; }
+            .card { padding: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-header">
+    <div class="app-logo">⏱</div>
+    <div>
+        <div class="app-title">Work<span>Clock</span></div>
+        <div class="app-sub">Admin Dashboard · v1.0</div>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="employees">👥 Employees</button>
+        <button class="tab-btn" data-tab="scanner">📷 Clock Scanner</button>
+        <button class="tab-btn" data-tab="timesheet">📋 Timesheet</button>
+        <button class="tab-btn" data-tab="payroll">💰 Payroll</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+        <button class="tab-btn" data-tab="backup">💾 Backup</button>
+        <button class="tab-btn" onclick="window.open('help.html', '_blank')">❓ Help</button>
+    </div>
+
+    <!-- ====== EMPLOYEES ====== -->
+    <div id="employees" class="tab-pane active">
+        <div class="card">
+            <h3>➕ Add New Employee</h3>
+            <div class="flex-row">
+                <div class="form-group"><label>Full Name</label><input type="text" id="empName" placeholder="e.g. Jane Smith"></div>
+                <div class="form-group"><label>Hourly Rate ($)</label><input type="number" id="empRate" step="0.01" value="25"></div>
+                <div class="form-group"><label>Normal Leave Days / Yr</label><input type="number" id="empNormalDays" value="15"></div>
+                <div class="form-group"><label>Sick Days / Yr</label><input type="number" id="empSickDays" value="10"></div>
+                <button id="addEmployeeBtn">Create Employee</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>📋 Employee List</h3>
+            <div class="table-wrapper">
+                <table id="employeeTable">
+                    <thead><tr><th>ID</th><th>Name</th><th>Rate</th><th>Normal Leave (h left)</th><th>Sick Leave (h left)</th><th>Registration QR</th><th>Actions</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== SCANNER ====== -->
+    <div id="scanner" class="tab-pane">
+        <div class="card">
+            <h3>📸 Scan Employee QR Punch</h3>
+            <div class="scanner-area">
+                <video id="scannerVideo" width="100%" style="max-width:500px;"></video>
+                <canvas id="scannerCanvas" style="display:none;"></canvas>
+                <div class="scanner-btns">
+                    <button id="startScannerBtn">▶ Start Camera</button>
+                    <button id="stopScannerBtn" class="secondary">⏹ Stop</button>
+                </div>
+                <p id="scanResult"></p>
+            </div>
+            <hr>
+            <h3>📝 Manual Punch / Leave</h3>
+            <div class="flex-row">
+                <div class="form-group"><label>Employee</label><select id="manualEmpSelect"></select></div>
+                <div class="form-group"><label>Type</label><select id="manualType"><option value="regular">Regular</option><option value="normal_leave">Normal Leave</option><option value="sick_leave">Sick Leave</option></select></div>
+                <div class="form-group"><label>Start</label><input type="datetime-local" id="manualStart"></div>
+                <div class="form-group"><label>End (blank = open shift)</label><input type="datetime-local" id="manualEnd"></div>
+                <button id="addManualEntryBtn">Add Entry</button>
+            </div>
+            <div class="alert">For manual clock-in: select Regular, enter start time, leave End blank to create an open shift.</div>
+        </div>
+
+        <div class="card">
+            <h3>💰 Advances</h3>
+            <div class="flex-row" style="margin-bottom:1rem;">
+                <div class="form-group"><label>Employee</label><select id="advanceEmpSelect"></select></div>
+                <div class="form-group"><label>Amount ($)</label><input type="number" id="advanceAmount" placeholder="0.00"></div>
+                <div class="form-group"><label>Date</label><input type="date" id="advanceDate"></div>
+                <button id="addAdvanceBtn">Add Advance</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="advancesTable">
+                    <thead><tr><th>Employee</th><th>Amount</th><th>Remaining</th><th>Date</th><th>Action</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TIMESHEET ====== -->
+    <div id="timesheet" class="tab-pane">
+        <div class="card">
+            <div class="flex-row" style="margin-bottom:1.2rem;">
+                <div class="form-group"><label>Filter by Employee</label><select id="filterEmpSelect"><option value="all">All Employees</option></select></div>
+                <button id="refreshTimesheetBtn">Refresh</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="timesheetTable">
+                    <thead><tr><th>Employee</th><th>Start</th><th>End</th><th>Hours</th><th>Type</th><th>Source</th><th>Delete</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== PAYROLL ====== -->
+    <div id="payroll" class="tab-pane">
+        <div class="card">
+            <h3>📆 Run Payroll</h3>
+            <div class="flex-row">
+                <div class="form-group"><label>Year / Month</label><input type="month" id="payrollMonth"></div>
+                <button id="runPayrollBtn">Calculate Payroll</button>
+                <button id="exportPayrollCsvBtn" class="secondary">📎 Export CSV</button>
+            </div>
+            <div id="payrollResults"></div>
+        </div>
+    </div>
+
+    <!-- ====== SETTINGS ====== -->
+    <div id="settings" class="tab-pane">
+        <div class="card">
+            <h3>⏱ Overtime Rules</h3>
+            <label class="settings-label"><input type="checkbox" id="otEnabled"> Enable Overtime Calculation</label>
+            <div class="flex-row" style="margin-top:.8rem;">
+                <div class="form-group"><label>Daily Standard Hours</label><input type="number" id="dailyStd" value="8"></div>
+                <div class="form-group"><label>Weekly Standard Hours</label><input type="number" id="weeklyStd" value="40"></div>
+                <div class="form-group"><label>OT Level 1 Multiplier (≥ dailyStd)</label><input type="number" id="otMult1" value="1.5" step="0.1"></div>
+                <div class="form-group"><label>OT Level 2 Multiplier</label><input type="number" id="otMult2" value="2.0" step="0.1"></div>
+                <div class="form-group"><label>Level 2 Threshold Hours</label><input type="number" id="otLevel2Thresh" value="2"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>🏖 Leave Settings</h3>
+            <div class="flex-row">
+                <div class="form-group"><label>Daily Std Hours (for leave accrual)</label><input type="number" id="dailyLeaveHours" value="8"></div>
+                <div class="form-group"><label>Normal Leave Paid %</label><input type="number" id="normalLeavePayPercent" value="100"></div>
+                <div class="form-group"><label>Sick Leave Paid %</label><input type="number" id="sickLeavePayPercent" value="100"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>➕ Allowances <span style="font-family:'Syne Mono',monospace;font-size:.75rem;color:var(--text-muted);font-weight:400;">(monthly fixed, all employees)</span></h3>
+            <div id="allowancesList"></div>
+            <div class="flex-row" style="margin-top:.5rem;">
+                <div class="form-group"><label>Name</label><input type="text" id="allowName" placeholder="e.g. Travel"></div>
+                <div class="form-group"><label>Amount ($)</label><input type="number" id="allowAmount" placeholder="200"></div>
+                <button id="addAllowanceBtn">Add Allowance</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>➖ Deductions</h3>
+            <div id="deductionsList"></div>
+            <div class="flex-row" style="margin-top:.5rem;">
+                <div class="form-group"><label>Name</label><input type="text" id="dedName" placeholder="e.g. Tax"></div>
+                <div class="form-group"><label>Type</label><select id="dedType"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed Amount ($)</option></select></div>
+                <div class="form-group"><label>Value</label><input type="number" id="dedValue" placeholder="15"></div>
+                <button id="addDeductionBtn">Add Deduction</button>
+            </div>
+        </div>
+        <button id="saveSettingsBtn" class="save-btn">💾 Save All Settings</button>
+    </div>
+
+    <!-- ====== BACKUP ====== -->
+    <div id="backup" class="tab-pane">
+        <div class="card">
+            <h3>💾 Data Backup &amp; Restore</h3>
+            <p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1.2rem;">All data lives in your browser's localStorage. Export regularly to avoid data loss.</p>
+            <div class="backup-row">
+                <button id="exportBackupBtn">📁 Export Data (JSON)</button>
+                <input type="file" id="restoreFileInput" accept=".json">
+                <button id="restoreBackupBtn" class="secondary">↩️ Restore from File</button>
+            </div>
+            <div id="backupMsg"></div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<script>
+    // ---------- DATA ----------
+    let employees = [];
+    let punches = [];
+    let advances = [];
+    let settings = {
+        otEnabled: true, dailyStd: 8, weeklyStd: 40, otMult1: 1.5, otMult2: 2.0, otLevel2Thresh: 2,
+        dailyLeaveHours: 8, normalLeavePayPercent: 100, sickLeavePayPercent: 100,
+        allowances: [], deductions: []
+    };
+    let empIdCounter = 100;
+
+    function generateSalt() { return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))); }
+    function saveAll() {
+        localStorage.setItem('wc_employees', JSON.stringify(employees));
+        localStorage.setItem('wc_punches', JSON.stringify(punches));
+        localStorage.setItem('wc_advances', JSON.stringify(advances));
+        localStorage.setItem('wc_settings', JSON.stringify(settings));
+        localStorage.setItem('wc_empCounter', empIdCounter);
+    }
+    function loadAll() {
+        let e = localStorage.getItem('wc_employees'); if(e) employees = JSON.parse(e);
+        let p = localStorage.getItem('wc_punches'); if(p) punches = JSON.parse(p);
+        let a = localStorage.getItem('wc_advances'); if(a) advances = JSON.parse(a);
+        let s = localStorage.getItem('wc_settings'); if(s) settings = JSON.parse(s);
+        let c = localStorage.getItem('wc_empCounter'); if(c) empIdCounter = parseInt(c);
+        employees.forEach(emp => {
+            if(emp.normalLeaveAccruedHours===undefined) emp.normalLeaveAccruedHours = (emp.normalDaysInitial||15)*settings.dailyLeaveHours;
+            if(emp.sickLeaveAccruedHours===undefined) emp.sickLeaveAccruedHours = (emp.sickDaysInitial||10)*settings.dailyLeaveHours;
+            if(emp.normalLeaveUsedHours===undefined) emp.normalLeaveUsedHours=0;
+            if(emp.sickLeaveUsedHours===undefined) emp.sickLeaveUsedHours=0;
+        });
+    }
+
+    function computeOvertime(dailyHours) {
+        if(!settings.otEnabled) return {regular: dailyHours, overtime1:0, overtime2:0};
+        let std = settings.dailyStd;
+        if(dailyHours <= std) return {regular: dailyHours, overtime1:0, overtime2:0};
+        let ot = dailyHours - std;
+        let ot1 = Math.min(ot, settings.otLevel2Thresh);
+        let ot2 = ot - ot1;
+        return {regular: std, overtime1: ot1, overtime2: Math.max(0,ot2)};
+    }
+    function computeHoursAndPay(punch, emp) {
+        if(punch.shiftType === 'normal_leave') return {hours: punch.hours, pay: punch.hours * emp.hourlyRate * (settings.normalLeavePayPercent/100)};
+        if(punch.shiftType === 'sick_leave') return {hours: punch.hours, pay: punch.hours * emp.hourlyRate * (settings.sickLeavePayPercent/100)};
+        let ot = computeOvertime(punch.hours);
+        let pay = ot.regular * emp.hourlyRate + ot.overtime1 * emp.hourlyRate * settings.otMult1 + ot.overtime2 * emp.hourlyRate * settings.otMult2;
+        return {hours: punch.hours, pay, overtime1: ot.overtime1, overtime2: ot.overtime2};
+    }
+
+    function renderAll() {
+        renderEmployeeTable();
+        renderTimesheet();
+        renderAdvances();
+        renderSettingsUI();
+        populateSelects();
+    }
+
+    function renderEmployeeTable() {
+        let tbody = document.querySelector('#employeeTable tbody');
+        tbody.innerHTML = '';
+        employees.forEach(emp => {
+            let normalLeft = (emp.normalLeaveAccruedHours - (emp.normalLeaveUsedHours||0)).toFixed(1);
+            let sickLeft   = (emp.sickLeaveAccruedHours   - (emp.sickLeaveUsedHours||0)).toFixed(1);
+            let regQR = `EMPREG:${emp.id}|${emp.salt}`;
+            let qrId  = `qr_${emp.id}`;
+            let row = `<tr>
+                <td><span class="mono c-accent">${emp.id}</span></td>
+                <td style="font-weight:500">${emp.name}</td>
+                <td><span class="mono">$${emp.hourlyRate}/hr</span></td>
+                <td><span class="mono">${normalLeft}h</span></td>
+                <td><span class="mono">${sickLeft}h</span></td>
+                <td>
+                    <canvas id="${qrId}" width="80" height="80" style="border-radius:4px;"></canvas>
+                    <button class="secondary" style="margin-top:5px;font-size:.73rem;padding:.28rem .65rem;" onclick="copyRegistration('${regQR}')">Copy Text</button>
+                </td>
+                <td><button class="danger" onclick="deleteEmployee('${emp.id}')">Delete</button></td>
+            </tr>`;
+            tbody.insertAdjacentHTML('beforeend', row);
+            try {
+                // Use manual QR rendering (reliable method)
+                var qr = new qrcode(5, 'M');
+                qr.addData(regQR);
+                qr.make(false);
+                
+                let canvas = document.getElementById(qrId);
+                if(canvas) {
+                    var moduleCount = qr.getModuleCount();
+                    var cellSize = 80 / moduleCount;
+                    var ctx = canvas.getContext('2d');
+                    
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, 80, 80);
+                    ctx.fillStyle = 'black';
+                    
+                    for (var row1 = 0; row1 < moduleCount; row1++) {
+                        for (var col = 0; col < moduleCount; col++) {
+                            if (qr.isDark(row1, col)) {
+                                ctx.fillRect(col * cellSize, row1 * cellSize, cellSize, cellSize);
+                            }
+                        }
+                    }
+                }
+            } catch(err) {
+                console.error('Admin QR error:', err);
+            }
+        });
+    }
+    window.copyRegistration = (txt) => { navigator.clipboard.writeText(txt); alert("Registration text copied"); };
+    window.deleteEmployee   = (id)  => {
+        if(confirm("Delete this employee and all their data?")) {
+            employees = employees.filter(e=>e.id!=id);
+            punches   = punches.filter(p=>p.employeeId!=id);
+            advances  = advances.filter(a=>a.employeeId!=id);
+            saveAll(); renderAll();
+        }
+    };
+
+    function renderTimesheet() {
+        let filter   = document.getElementById('filterEmpSelect')?.value || 'all';
+        let filtered = filter==='all' ? punches : punches.filter(p=>p.employeeId===filter);
+        let tbody    = document.querySelector('#timesheetTable tbody');
+        tbody.innerHTML = '';
+        filtered.forEach(p => {
+            let emp = employees.find(e=>e.id===p.employeeId);
+            tbody.insertAdjacentHTML('beforeend', `<tr>
+                <td style="font-weight:500">${emp?.name||p.employeeId}</td>
+                <td class="mono" style="font-size:.78rem">${new Date(p.start).toLocaleString()}</td>
+                <td class="mono" style="font-size:.78rem">${p.end ? new Date(p.end).toLocaleString() : '<span class="c-muted">—</span>'}</td>
+                <td class="mono">${p.hours.toFixed(2)}h</td>
+                <td><span style="font-size:.78rem;color:var(--text-muted)">${p.shiftType}</span></td>
+                <td><span style="font-size:.78rem;color:var(--text-dim)">${p.source}</span></td>
+                <td><button class="danger" style="padding:.25rem .55rem;font-size:.75rem;" onclick="deletePunch('${p.id}')">✕</button></td>
+            </tr>`);
+        });
+    }
+    window.deletePunch = (id) => { punches = punches.filter(p=>p.id!=id); saveAll(); renderTimesheet(); };
+
+    function renderAdvances() {
+        let tbody = document.querySelector('#advancesTable tbody');
+        tbody.innerHTML = '';
+        advances.forEach(adv => {
+            let emp = employees.find(e=>e.id===adv.employeeId);
+            tbody.insertAdjacentHTML('beforeend', `<tr>
+                <td style="font-weight:500">${emp?.name||adv.employeeId}</td>
+                <td class="mono">$${adv.amount}</td>
+                <td class="mono c-danger">$${adv.remaining}</td>
+                <td class="mono" style="font-size:.8rem">${adv.date}</td>
+                <td><button class="danger" onclick="deleteAdvance('${adv.id}')">Delete</button></td>
+            </tr>`);
+        });
+    }
+    window.deleteAdvance = (id) => { advances = advances.filter(a=>a.id!=id); saveAll(); renderAdvances(); };
+
+    function populateSelects() {
+        let opts = '<option value="all">All Employees</option>' + employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+        document.getElementById('filterEmpSelect').innerHTML = opts;
+        document.getElementById('manualEmpSelect').innerHTML  = employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+        document.getElementById('advanceEmpSelect').innerHTML = employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+    }
+
+    function addPunch(employeeId, startISO, endISO, shiftType, source, note='') {
+        let start = new Date(startISO), end = endISO ? new Date(endISO) : null;
+        if(end && end <= start) { alert("End must be after start"); return false; }
+        let hours = end ? (end-start)/3600000 : 0;
+        let id = Date.now()+'-'+Math.random();
+        punches.push({id, employeeId, start: startISO, end: endISO, hours, shiftType, source, adminNote: note});
+        let emp = employees.find(e=>e.id===employeeId);
+        if(shiftType === 'normal_leave' && emp) emp.normalLeaveUsedHours = (emp.normalLeaveUsedHours||0)+hours;
+        if(shiftType === 'sick_leave'   && emp) emp.sickLeaveUsedHours   = (emp.sickLeaveUsedHours||0)+hours;
+        saveAll(); renderAll();
+        return true;
+    }
+
+    // QR verification (HMAC)
+    async function verifyPunch(token) {
+        let parts = token.split('|');
+        if(parts.length !== 3) return null;
+        let [empId, timestamp, hmac] = parts;
+        let emp = employees.find(e=>e.id===empId);
+        if(!emp) return null;
+        let encoder = new TextEncoder();
+        let keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(emp.salt), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+        let computed    = await crypto.subtle.sign('HMAC', keyMaterial, encoder.encode(`${empId}|${timestamp}`));
+        let computedB64 = btoa(String.fromCharCode(...new Uint8Array(computed)));
+        if(computedB64 !== hmac) return null;
+        let ts = new Date(timestamp);
+        if(isNaN(ts) || Math.abs(Date.now() - ts) > 5*60000) return null;
+        return {emp, timestamp: ts};
+    }
+
+    // Scanner
+    let scannerActive = false;
+    const video  = document.getElementById('scannerVideo');
+    const canvas = document.getElementById('scannerCanvas');
+    const ctx    = canvas.getContext('2d');
+
+    async function startScanner() {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        video.srcObject = stream;
+        await video.play();
+        scannerActive = true;
+        requestAnimationFrame(scanFrame);
+    }
+    function scanFrame() {
+        if(!scannerActive) return;
+        if(video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+            let code = jsQR(imageData.data, canvas.width, canvas.height);
+            if(code) {
+                scannerActive = false;
+                if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+                processScannedQR(code.data);
+            }
+        }
+        if(scannerActive) requestAnimationFrame(scanFrame);
+    }
+    async function processScannedQR(data) {
+        let result = await verifyPunch(data);
+        if(!result) { document.getElementById('scanResult').innerHTML = '<span style="color:var(--danger)">❌ Invalid or expired QR</span>'; return; }
+        let emp = result.emp;
+        let ts  = result.timestamp;
+        let lastPunch = punches.filter(p=>p.employeeId===emp.id && !p.end).sort((a,b)=>new Date(b.start)-new Date(a.start))[0];
+        if(lastPunch) {
+            addPunch(emp.id, lastPunch.start, ts.toISOString(), 'regular', 'qr', 'auto out');
+            document.getElementById('scanResult').innerHTML = `<span style="color:var(--success)">✅ ${emp.name} clocked OUT at ${ts.toLocaleTimeString()}</span>`;
+        } else {
+            addPunch(emp.id, ts.toISOString(), null, 'regular', 'qr', 'auto in');
+            document.getElementById('scanResult').innerHTML = `<span style="color:var(--success)">✅ ${emp.name} clocked IN at ${ts.toLocaleTimeString()}</span>`;
+        }
+        renderTimesheet();
+    }
+    document.getElementById('startScannerBtn').onclick = startScanner;
+    document.getElementById('stopScannerBtn').onclick  = () => {
+        if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+        scannerActive = false;
+    };
+    document.getElementById('addManualEntryBtn').onclick = () => {
+        let empId = document.getElementById('manualEmpSelect').value;
+        let type  = document.getElementById('manualType').value;
+        let start = document.getElementById('manualStart').value;
+        let end   = document.getElementById('manualEnd').value;
+        if(!empId || !start) { alert("Select employee and start time"); return; }
+        addPunch(empId, new Date(start).toISOString(), end ? new Date(end).toISOString() : null, type, 'admin_manual', 'manual');
+        alert("Entry added");
+    };
+    document.getElementById('addAdvanceBtn').onclick = () => {
+        let empId  = document.getElementById('advanceEmpSelect').value;
+        let amount = parseFloat(document.getElementById('advanceAmount').value);
+        let date   = document.getElementById('advanceDate').value;
+        if(!empId || isNaN(amount) || !date) return;
+        advances.push({id: Date.now()+'-'+Math.random(), employeeId: empId, amount, remaining: amount, date});
+        saveAll(); renderAdvances();
+    };
+
+    document.getElementById('runPayrollBtn').onclick = () => {
+        let month = document.getElementById('payrollMonth').value;
+        if(!month) return;
+        let [year, monthNum] = month.split('-');
+        let startDate = new Date(year, monthNum-1, 1);
+        let endDate   = new Date(year, monthNum, 0, 23, 59, 59);
+        let results = [];
+        for(let emp of employees) {
+            let empPunches = punches.filter(p => p.employeeId===emp.id && new Date(p.start) >= startDate && new Date(p.start) <= endDate);
+            let regularPay = 0, leavePay = 0;
+            let totalRegularHours=0, totalOvertime1=0, totalOvertime2=0;
+            for(let p of empPunches) {
+                let calc = computeHoursAndPay(p, emp);
+                if(p.shiftType === 'regular') {
+                    regularPay += calc.pay;
+                    totalRegularHours += calc.hours;
+                    totalOvertime1 += calc.overtime1||0;
+                    totalOvertime2 += calc.overtime2||0;
+                } else if(p.shiftType.includes('leave')) {
+                    leavePay += calc.pay;
+                }
+            }
+            let allowancesTotal = settings.allowances.reduce((sum,a)=>sum+a.amount, 0);
+            let gross = regularPay + leavePay + allowancesTotal;
+            let deductionsTotal = 0;
+            for(let d of settings.deductions) {
+                let val = d.type==='percentage' ? gross * d.value/100 : d.value;
+                deductionsTotal += val;
+            }
+            let advanceRepay = advances
+                .filter(a => a.employeeId===emp.id && a.remaining>0)
+                .reduce((sum, a) => { let take = Math.min(a.remaining, gross*0.3); a.remaining -= take; return sum+take; }, 0);
+            let net = gross - deductionsTotal - advanceRepay;
+            results.push({name: emp.name, regHours: totalRegularHours.toFixed(1), ot1: totalOvertime1.toFixed(1), ot2: totalOvertime2.toFixed(1), gross: gross.toFixed(2), deductions: deductionsTotal.toFixed(2), advance: advanceRepay.toFixed(2), net: net.toFixed(2)});
+        }
+        let html = `<div class="table-wrapper"><table>
+            <thead><tr><th>Employee</th><th>Reg Hrs</th><th>OT 1.5×</th><th>OT 2×</th><th>Gross</th><th>Deductions</th><th>Advance</th><th>Net Pay</th></tr></thead>
+            <tbody>${results.map(r=>`<tr>
+                <td style="font-weight:500">${r.name}</td>
+                <td class="mono">${r.regHours}h</td>
+                <td class="mono">${r.ot1}h</td>
+                <td class="mono">${r.ot2}h</td>
+                <td class="mono">$${r.gross}</td>
+                <td class="mono c-danger">$${r.deductions}</td>
+                <td class="mono c-danger">$${r.advance}</td>
+                <td class="mono c-success" style="font-weight:700">$${r.net}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>`;
+        document.getElementById('payrollResults').innerHTML = html;
+    };
+    document.getElementById('exportPayrollCsvBtn').onclick = () => { alert("CSV export would be implemented here – full version includes it"); };
+
+    function renderSettingsUI() {
+        document.getElementById('otEnabled').checked = settings.otEnabled;
+        document.getElementById('dailyStd').value = settings.dailyStd;
+        document.getElementById('weeklyStd').value = settings.weeklyStd;
+        document.getElementById('otMult1').value = settings.otMult1;
+        document.getElementById('otMult2').value = settings.otMult2;
+        document.getElementById('otLevel2Thresh').value = settings.otLevel2Thresh;
+        document.getElementById('dailyLeaveHours').value = settings.dailyLeaveHours;
+        document.getElementById('normalLeavePayPercent').value = settings.normalLeavePayPercent;
+        document.getElementById('sickLeavePayPercent').value = settings.sickLeavePayPercent;
+
+        document.getElementById('allowancesList').innerHTML = settings.allowances.map((a,i)=>
+            `<div class="list-item"><span>${a.name}: <strong>$${a.amount}</strong></span><button class="danger" style="padding:.22rem .55rem;font-size:.73rem;" onclick="removeAllowance(${i})">✕</button></div>`
+        ).join('');
+        document.getElementById('deductionsList').innerHTML = settings.deductions.map((d,i)=>
+            `<div class="list-item"><span>${d.name} — <strong>${d.type==='percentage' ? d.value+'%' : '$'+d.value}</strong></span><button class="danger" style="padding:.22rem .55rem;font-size:.73rem;" onclick="removeDeduction(${i})">✕</button></div>`
+        ).join('');
+    }
+    window.removeAllowance = (i) => { settings.allowances.splice(i,1); renderSettingsUI(); };
+    window.removeDeduction = (i) => { settings.deductions.splice(i,1); renderSettingsUI(); };
+
+    document.getElementById('addAllowanceBtn').onclick = () => {
+        let n = document.getElementById('allowName').value;
+        let a = parseFloat(document.getElementById('allowAmount').value);
+        if(n && !isNaN(a)) { settings.allowances.push({name:n, amount:a}); renderSettingsUI(); }
+    };
+    document.getElementById('addDeductionBtn').onclick = () => {
+        let n = document.getElementById('dedName').value;
+        let t = document.getElementById('dedType').value;
+        let v = parseFloat(document.getElementById('dedValue').value);
+        if(n && !isNaN(v)) { settings.deductions.push({name:n, type:t, value:v}); renderSettingsUI(); }
+    };
+    document.getElementById('saveSettingsBtn').onclick = () => {
+        settings.otEnabled = document.getElementById('otEnabled').checked;
+        settings.dailyStd  = parseFloat(document.getElementById('dailyStd').value);
+        settings.weeklyStd = parseFloat(document.getElementById('weeklyStd').value);
+        settings.otMult1   = parseFloat(document.getElementById('otMult1').value);
+        settings.otMult2   = parseFloat(document.getElementById('otMult2').value);
+        settings.otLevel2Thresh = parseFloat(document.getElementById('otLevel2Thresh').value);
+        settings.dailyLeaveHours = parseFloat(document.getElementById('dailyLeaveHours').value);
+        settings.normalLeavePayPercent = parseFloat(document.getElementById('normalLeavePayPercent').value);
+        settings.sickLeavePayPercent   = parseFloat(document.getElementById('sickLeavePayPercent').value);
+        saveAll(); alert("Settings saved");
+    };
+
+    document.getElementById('addEmployeeBtn').onclick = () => {
+        let name       = document.getElementById('empName').value.trim();
+        let rate       = parseFloat(document.getElementById('empRate').value);
+        let normalDays = parseFloat(document.getElementById('empNormalDays').value);
+        let sickDays   = parseFloat(document.getElementById('empSickDays').value);
+        if(!name) return;
+        let id   = 'E'+(empIdCounter++);
+        let salt = generateSalt();
+        employees.push({id, name, hourlyRate: rate,
+            normalLeaveAccruedHours: normalDays*settings.dailyLeaveHours,
+            sickLeaveAccruedHours:   sickDays*settings.dailyLeaveHours,
+            normalLeaveUsedHours: 0, sickLeaveUsedHours: 0,
+            salt, normalDaysInitial: normalDays, sickDaysInitial: sickDays
+        });
+        saveAll(); renderAll();
+    };
+
+    document.getElementById('refreshTimesheetBtn').onclick = renderTimesheet;
+
+    document.getElementById('exportBackupBtn').onclick = () => {
+        let data = {employees, punches, advances, settings, empIdCounter};
+        let a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type:'application/json'}));
+        a.download = 'wc_backup.json';
+        a.click();
+    };
+    document.getElementById('restoreBackupBtn').onclick = () => {
+        let file = document.getElementById('restoreFileInput').files[0];
+        if(!file) return;
+        let reader = new FileReader();
+        reader.onload = e => {
+            let d = JSON.parse(e.target.result);
+            employees = d.employees; punches = d.punches; advances = d.advances;
+            settings = d.settings; empIdCounter = d.empIdCounter;
+            saveAll(); renderAll();
+            document.getElementById('backupMsg').textContent = '✅ Restore successful';
+        };
+        reader.readAsText(file);
+    };
+
+    // TAB SWITCHING
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+            document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+    });
+
+    loadAll(); renderAll();
+</script>
+
+<footer style="text-align:center;padding:2.5rem 1rem;border-top:1px solid var(--md-border);margin-top:1.5rem">
+  <div style="font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--md-gold-dk);margin-bottom:.5rem">✦ &nbsp; MD Works &nbsp; ✦</div>
+  <div style="font-family:'Syne Mono',monospace;font-size:.6rem;letter-spacing:.14em;color:var(--md-faint)">Morney Deetlefs · South Africa · Builder of useful things for real people</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkClock — Help &amp; User Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&family=Syne:wght@400;500;600;700&family=Syne+Mono&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+        /* ══ MD Works Brand Tokens v1.0 ══════════════════════════ */
+        --md-black:      #0a0906;
+        --md-dark:       #110e09;
+        --md-surface:    #1a1610;
+        --md-panel:      #211c14;
+        --md-border:     #2c2619;
+        --md-border-lt:  #3d3526;
+        --md-faint:      #3d3526;
+        --md-gold-dk:    #7a5815;
+        --md-gold:       #c9943c;
+        --md-gold-lt:    #e8c87a;
+        --md-gold-pale:  #f5e4bb;
+        --md-gold-glow:  rgba(201,148,60,.12);
+        --md-cream:      #f0e6ce;
+        --md-muted:      #7a6d58;
+        --md-success:    #4caf7a;
+        --md-danger:     #c94c4c;
+        --md-info:       #4c8fc9;
+        --md-radius:     4px;
+        --md-radius-sm:  2px;
+        --md-radius-lg:  8px;
+
+        /* ── WorkClock variable aliases ────────────────────────── */
+        --bg:           var(--md-dark);
+        --surface:      var(--md-surface);
+        --surface-2:    #15120c;
+        --surface-3:    var(--md-panel);
+        --border:       var(--md-border);
+        --border-hi:    var(--md-border-lt);
+        --accent:       var(--md-gold);
+        --accent-dim:   var(--md-gold-glow);
+        --accent-glow:  rgba(201,148,60,.22);
+        --text:         var(--md-cream);
+        --text-muted:   var(--md-muted);
+        --text-body:    rgba(240,230,206,.78);
+        --text-dim:     #3d3526;
+        --success:      var(--md-success);
+        --success-dim:  rgba(76,175,122,.12);
+        --danger:       var(--md-danger);
+        --danger-dim:   rgba(201,76,76,.12);
+        --warning:      var(--md-gold-lt);
+        --warning-dim:  rgba(232,200,122,.12);
+        --info:         var(--md-info);
+        --r-sm:         var(--md-radius);
+        --r:            var(--md-radius-lg);
+        --r-lg:         var(--md-radius-lg);
+        --r-xl:         12px;
+    }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background: var(--bg);
+            font-family: 'Raleway', sans-serif;
+            color: var(--text-body);
+            line-height: 1.7;
+            padding: 2rem 1rem 4rem;
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: -20vh; left: 50%;
+            transform: translateX(-50%);
+            width: 80vw; height: 60vh;
+            background: radial-gradient(ellipse, rgba(201,148,60,.06) 0%, transparent 70%);
+            pointer-events: none; z-index: -1;
+        }
+
+        /* ── LAYOUT ── */
+        .page {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* ── HEADER ── */
+        .site-header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 2.5rem 2.5rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .site-header::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent), rgba(240,165,0,0));
+        }
+        .header-logo {
+            display: flex; align-items: center; gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .logo-icon {
+            width: 48px; height: 48px;
+            background: var(--accent);
+            border-radius: 13px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            flex-shrink: 0;
+        }
+        .logo-text {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -.04em;
+            color: var(--md-gold-lt);
+        }
+        .logo-text span { color: var(--accent); }
+        .header-desc {
+            font-size: .95rem;
+            color: var(--text-muted);
+            max-width: 600px;
+        }
+        .header-badges {
+            display: flex; gap: .5rem; flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+        .badge {
+            font-family: 'Syne Mono', monospace;
+            font-size: .68rem;
+            padding: .25rem .7rem;
+            border-radius: 100px;
+            font-weight: 600;
+        }
+        .badge-amber  { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(240,165,0,.25); }
+        .badge-green  { background: var(--success-dim); color: var(--success); border: 1px solid rgba(62,207,142,.25); }
+        .badge-blue   { background: rgba(96,165,250,.1); color: #60a5fa; border: 1px solid rgba(96,165,250,.25); }
+
+        /* ── TOC ── */
+        .toc {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .toc-title {
+            font-family: 'Syne', sans-serif;
+            font-size: .8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: .35rem;
+        }
+        .toc-link {
+            display: flex; align-items: center; gap: .5rem;
+            padding: .4rem .7rem;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: .85rem;
+            transition: background .15s, color .15s;
+        }
+        .toc-link:hover { background: var(--surface-3); color: var(--text); }
+        .toc-num {
+            font-family: 'Syne Mono', monospace;
+            font-size: .7rem;
+            color: var(--accent);
+            opacity: .7;
+            min-width: 1.6rem;
+        }
+
+        /* ── SECTIONS ── */
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            scroll-margin-top: 1.5rem;
+        }
+        .section-header {
+            display: flex; align-items: flex-start; gap: 1rem;
+            margin-bottom: 1.2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-num {
+            font-family: 'Syne Mono', monospace;
+            font-size: .72rem;
+            color: var(--accent);
+            background: var(--accent-dim);
+            border: 1px solid rgba(240,165,0,.2);
+            padding: .25rem .55rem;
+            border-radius: 6px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--md-gold-lt);
+            letter-spacing: -.02em;
+            line-height: 1.3;
+        }
+
+        h3 {
+            font-family: 'Raleway', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: 1.4rem;
+            margin-bottom: .6rem;
+        }
+
+        p { margin-bottom: .8rem; color: var(--text-body); }
+
+        ul, ol {
+            padding-left: 1.4rem;
+            margin-bottom: .9rem;
+        }
+        li {
+            color: var(--text-body);
+            margin-bottom: .35rem;
+        }
+        li strong { color: var(--text); font-weight: 600; }
+
+        code {
+            font-family: 'Syne Mono', monospace;
+            font-size: .8rem;
+            background: var(--surface-3);
+            padding: .15rem .45rem;
+            border-radius: 5px;
+            color: var(--accent);
+            border: 1px solid rgba(240,165,0,.15);
+        }
+
+        /* ── CALLOUTS ── */
+        .callout {
+            display: flex; gap: .75rem;
+            padding: .9rem 1.1rem;
+            border-radius: 10px;
+            margin: 1rem 0;
+            font-size: .88rem;
+            line-height: 1.55;
+        }
+        .callout-icon { flex-shrink: 0; font-size: 1rem; margin-top: .05rem; }
+        .callout-body { flex: 1; }
+        .callout-body strong { display: block; margin-bottom: .25rem; color: inherit; }
+
+        .callout-tip     { background: var(--success-dim); border: 1px solid rgba(62,207,142,.22); color: #a7f3d0; }
+        .callout-warning { background: var(--warning-dim); border: 1px solid rgba(251,191,36,.22); color: #fde68a; }
+        .callout-danger  { background: var(--danger-dim);  border: 1px solid rgba(240,80,96,.22);  color: #fca5a5; }
+        .callout-info    { background: rgba(96,165,250,.08); border: 1px solid rgba(96,165,250,.22); color: #bfdbfe; }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); margin: 1rem 0; }
+        table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+        thead tr { background: var(--surface-2); }
+        th {
+            padding: .7rem 1rem;
+            text-align: left;
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: .75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: rgba(255,255,255,.02); }
+        td:first-child { color: var(--text); font-weight: 500; font-size: .82rem; font-family: 'Syne Mono', monospace; }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem 0;
+            font-family: 'Syne Mono', monospace;
+            font-size: .72rem;
+            color: var(--text-muted);
+        }
+        footer span { color: var(--accent); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 650px) {
+            .section { padding: 1.3rem; }
+            .site-header { padding: 1.5rem; }
+            .toc-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-logo">
+            <div class="logo-icon">📘</div>
+            <div class="logo-text">Work<span>Clock</span></div>
+        </div>
+        <p class="header-desc">Complete user guide for the offline time clock and payroll system. Covers admin setup, employee registration, QR clock-in/out, payroll, and troubleshooting.</p>
+        <div class="header-badges">
+            <span class="badge badge-amber">v1.0</span>
+            <span class="badge badge-green">Offline-first</span>
+            <span class="badge badge-blue">No backend required</span>
+        </div>
+    </header>
+
+    <!-- TABLE OF CONTENTS -->
+    <nav class="toc">
+        <div class="toc-title">Table of Contents</div>
+        <div class="toc-grid">
+            <a href="#overview"     class="toc-link"><span class="toc-num">01</span> System Overview</a>
+            <a href="#admin-setup"  class="toc-link"><span class="toc-num">02</span> Admin App – Getting Started</a>
+            <a href="#employee-reg" class="toc-link"><span class="toc-num">03</span> Employee Registration</a>
+            <a href="#daily-clock"  class="toc-link"><span class="toc-num">04</span> Daily Clock In / Out (QR)</a>
+            <a href="#manual"       class="toc-link"><span class="toc-num">05</span> Manual Overrides &amp; Leave</a>
+            <a href="#payroll"      class="toc-link"><span class="toc-num">06</span> Payroll &amp; Overtime</a>
+            <a href="#advances"     class="toc-link"><span class="toc-num">07</span> Advances &amp; Allowances</a>
+            <a href="#backup"       class="toc-link"><span class="toc-num">08</span> Backup &amp; Restore</a>
+            <a href="#troubleshoot" class="toc-link"><span class="toc-num">09</span> Troubleshooting</a>
+        </div>
+    </nav>
+
+    <!-- 1. OVERVIEW -->
+    <section class="section" id="overview">
+        <div class="section-header">
+            <span class="section-num">01</span>
+            <h2>System Overview</h2>
+        </div>
+        <p>WorkClock is a two-app, offline-first time tracking and payroll system. It uses <strong>encrypted QR codes</strong> to prevent buddy punching. All data stays in the admin's browser (localStorage) — no internet or backend required after loading.</p>
+        <ul>
+            <li><strong>Admin app</strong> (<code>admin.html</code>) — manage employees, scan QR punches, view timesheets, run payroll, configure deductions and allowances.</li>
+            <li><strong>Employee app</strong> (<code>employee.html</code>) — register once (by scanning the admin's QR), then generate clock-in/out QR codes as needed.</li>
+        </ul>
+        <div class="callout callout-info">
+            <span class="callout-icon">🔒</span>
+            <div class="callout-body">
+                <strong>Security model</strong>
+                Each employee receives a unique secret salt during registration. All clock QR tokens include a HMAC-SHA256 signature, making forgery impossible without the salt. Each token is also time-limited to 5 minutes.
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. ADMIN SETUP -->
+    <section class="section" id="admin-setup">
+        <div class="section-header">
+            <span class="section-num">02</span>
+            <h2>Admin App – Getting Started</h2>
+        </div>
+        <p>Open <code>admin.html</code> in a modern browser (Chrome, Edge, or Safari). You'll find six tabs:</p>
+        <ul>
+            <li><strong>👥 Employees</strong> — add employees, view registration QRs, check leave balances.</li>
+            <li><strong>📷 Clock Scanner</strong> — live camera to scan employee QR punches, plus manual punch override.</li>
+            <li><strong>📋 Timesheet</strong> — view all punches, filter by employee, delete entries.</li>
+            <li><strong>💰 Payroll</strong> — select a month, calculate gross/net pay including overtime and deductions.</li>
+            <li><strong>⚙️ Settings</strong> — configure overtime rules, allowances, deductions, and leave pay percentages.</li>
+            <li><strong>💾 Backup</strong> — export or import all data as JSON.</li>
+        </ul>
+        <div class="callout callout-tip">
+            <span class="callout-icon">💡</span>
+            <div class="callout-body">
+                <strong>First step</strong>
+                Go to the <strong>Employees</strong> tab → fill in name, hourly rate, and leave days → click <strong>Create Employee</strong>. The registration QR appears immediately — show it to the employee so they can register their phone.
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. EMPLOYEE REGISTRATION -->
+    <section class="section" id="employee-reg">
+        <div class="section-header">
+            <span class="section-num">03</span>
+            <h2>Employee Registration</h2>
+        </div>
+        <p>On the employee's device, open <code>employee.html</code>. They have two options:</p>
+        <ul>
+            <li><strong>Scan Admin QR</strong> — point the camera at the registration QR shown in the Employees tab.</li>
+            <li><strong>Paste text</strong> — if the camera fails, the admin can click <strong>Copy Text</strong> below the QR, send it to the employee, and they paste it into the text area.</li>
+        </ul>
+        <p>Once registered, the employee's app shows their ID and two large buttons: <strong>Clock In</strong> and <strong>Clock Out</strong>.</p>
+        <div class="callout callout-warning">
+            <span class="callout-icon">⚠️</span>
+            <div class="callout-body">
+                Registration stores data in the employee's browser. If they clear their browser data, they will need to re-register. Re-registering simply overwrites the old record.
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. DAILY CLOCK -->
+    <section class="section" id="daily-clock">
+        <div class="section-header">
+            <span class="section-num">04</span>
+            <h2>Daily Clock In / Out (QR)</h2>
+        </div>
+        <h3>Employee side</h3>
+        <ol>
+            <li>Tap <strong>Clock In</strong> — a QR code appears (contains employee ID, timestamp, and HMAC signature).</li>
+            <li>Show this QR to the admin's camera.</li>
+            <li>Admin scans it — system records a clock-in entry (open shift).</li>
+            <li>At end of shift, tap <strong>Clock Out</strong> → new QR appears. Admin scans again → system closes the shift and calculates hours.</li>
+        </ol>
+        <div class="callout callout-warning">
+            <span class="callout-icon">⏱</span>
+            <div class="callout-body">
+                Each QR is valid for only <strong>5 minutes</strong>. If more than 5 minutes pass after generating, it will be rejected and the employee must generate a new one.
+            </div>
+        </div>
+        <h3>Admin scanner</h3>
+        <p>In the <strong>Clock Scanner</strong> tab, click <strong>Start Camera</strong> and point it at the employee's phone. The app automatically detects the QR and toggles the shift state (in/out). The scan result is displayed immediately below the camera.</p>
+    </section>
+
+    <!-- 5. MANUAL OVERRIDES -->
+    <section class="section" id="manual">
+        <div class="section-header">
+            <span class="section-num">05</span>
+            <h2>Manual Overrides &amp; Leave Recording</h2>
+        </div>
+        <p>If an employee's phone dies or they forget to punch, admins can add entries manually in the <strong>Clock Scanner</strong> tab under <strong>Manual Punch / Leave</strong>.</p>
+        <ul>
+            <li>Select the employee and choose the entry type: <em>Regular</em>, <em>Normal Leave</em>, or <em>Sick Leave</em>.</li>
+            <li>Enter a start datetime, and optionally an end datetime.</li>
+            <li>Leave <strong>End</strong> blank to record an open shift (employee clocked in, not yet out).</li>
+            <li>Click <strong>Add Entry</strong> — it appears in Timesheet and affects leave balances immediately.</li>
+        </ul>
+        <div class="callout callout-tip">
+            <span class="callout-icon">💡</span>
+            <div class="callout-body">
+                To fix a missed punch, add a Regular manual entry with the correct start and end times. The system treats it identically to a QR punch for payroll purposes.
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. PAYROLL -->
+    <section class="section" id="payroll">
+        <div class="section-header">
+            <span class="section-num">06</span>
+            <h2>Payroll &amp; Overtime</h2>
+        </div>
+        <p>Before running payroll, configure <strong>Settings</strong>:</p>
+        <ul>
+            <li><strong>Overtime</strong> — enable/disable, set daily standard hours (e.g. 8), and two multiplier levels. Level 2 applies when daily hours exceed <em>dailyStd + threshold</em> (e.g. 8+2 = 10+ hours).</li>
+            <li><strong>Leave</strong> — daily standard hours for accrual, and paid percentage for normal/sick leave.</li>
+            <li><strong>Allowances</strong> — fixed monthly amounts added to gross pay for all employees.</li>
+            <li><strong>Deductions</strong> — percentage-based (e.g. Tax 15%) or fixed amount (e.g. UIF $10).</li>
+        </ul>
+        <h3>Running Payroll</h3>
+        <ol>
+            <li>Go to the <strong>Payroll</strong> tab and select a month.</li>
+            <li>Click <strong>Calculate Payroll</strong> — the system sums all punches, applies overtime, adds allowances, subtracts deductions and any advance repayments, and shows a results table.</li>
+            <li>Click <strong>Export CSV</strong> to save the results.</li>
+        </ol>
+        <div class="callout callout-info">
+            <span class="callout-icon">📌</span>
+            <div class="callout-body">
+                Overtime is calculated <strong>per day</strong> based on daily standard hours. Weekly overtime is not yet applied but is stored for future use.
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. ADVANCES -->
+    <section class="section" id="advances">
+        <div class="section-header">
+            <span class="section-num">07</span>
+            <h2>Advances &amp; Allowances</h2>
+        </div>
+        <h3>Advances</h3>
+        <p>Advances are loans given before payday, automatically deducted from future payroll.</p>
+        <ul>
+            <li>In <strong>Clock Scanner → Advances</strong>, select an employee, enter amount and date, click <strong>Add Advance</strong>.</li>
+            <li>When payroll runs, up to 30% of gross pay is deducted automatically until the advance is fully repaid.</li>
+            <li>The remaining balance is always visible in the advances table.</li>
+        </ul>
+        <h3>Allowances</h3>
+        <p>Allowances (configured in <strong>Settings</strong>) are fixed monthly amounts added to gross pay. They apply to <em>all employees</em>. To give different allowances per employee, use manual deduction or adjustment entries instead.</p>
+    </section>
+
+    <!-- 8. BACKUP -->
+    <section class="section" id="backup">
+        <div class="section-header">
+            <span class="section-num">08</span>
+            <h2>Backup &amp; Restore</h2>
+        </div>
+        <p>All data is stored in your browser's localStorage. Clearing your browser cache or switching devices will result in data loss.</p>
+        <ul>
+            <li><strong>Backup:</strong> Go to the <strong>Backup</strong> tab → click <strong>Export Data (JSON)</strong> and save the file somewhere safe.</li>
+            <li><strong>Restore:</strong> Click <strong>Choose File</strong>, select a previously saved JSON backup, then click <strong>Restore from File</strong>.</li>
+        </ul>
+        <div class="callout callout-danger">
+            <span class="callout-icon">🔴</span>
+            <div class="callout-body">
+                <strong>Keep regular backups</strong>
+                Always backup before running payroll, making bulk changes, or updating your browser. A backup takes seconds and prevents irreversible data loss.
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. TROUBLESHOOTING -->
+    <section class="section" id="troubleshoot">
+        <div class="section-header">
+            <span class="section-num">09</span>
+            <h2>Troubleshooting</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Issue</th><th>Solution</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>Camera doesn't work</td>
+                        <td>The browser requires a secure context (HTTPS or localhost). Allow camera permissions in your browser settings. Use the manual paste option as a fallback.</td>
+                    </tr>
+                    <tr>
+                        <td>QR says "Invalid or expired"</td>
+                        <td>The QR was generated more than 5 minutes ago, or the employee's salt doesn't match the admin's record. Ask the employee to generate a fresh QR, or re-register them.</td>
+                    </tr>
+                    <tr>
+                        <td>Employee lost registration</td>
+                        <td>In the admin app, go to Employees tab, click <strong>Copy Text</strong> below their QR, and send it to the employee. They can paste it to re-register (overwrites old data).</td>
+                    </tr>
+                    <tr>
+                        <td>Data disappeared after browser update</td>
+                        <td>Use a JSON backup file to restore. Always keep regular backups.</td>
+                    </tr>
+                    <tr>
+                        <td>Overtime not calculating</td>
+                        <td>Check Settings — ensure Overtime is enabled and daily standard hours are set correctly. Also ensure punches have proper start <em>and</em> end times.</td>
+                    </tr>
+                    <tr>
+                        <td>Leave balances not deducting</td>
+                        <td>Only entries with type "Normal Leave" or "Sick Leave" affect leave balances. Regular manual punches or QR punches do not count as leave.</td>
+                    </tr>
+                    <tr>
+                        <td>Payroll shows $0 for an employee</td>
+                        <td>Confirm that punches for that employee fall within the selected month, and that all shifts have a valid end time. Open (unclosed) shifts have 0 hours.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    
+<footer style="text-align:center;padding:2.5rem 1rem;border-top:1px solid var(--md-border);margin-top:1.5rem">
+  <div style="font-family:'Cinzel',serif;font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--md-gold-dk);margin-bottom:.5rem">✦ &nbsp; MD Works &nbsp; ✦</div>
+  <div style="font-family:'Syne Mono',monospace;font-size:.6rem;letter-spacing:.14em;color:var(--md-faint)">Morney Deetlefs · South Africa · Builder of useful things for real people</div>
+</footer>
+
+</div>
+</body>
+</html>

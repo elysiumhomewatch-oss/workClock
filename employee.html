@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>WorkClock — Employee</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500&family=Syne:wght@400;500;600;700&family=Syne+Mono&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+        /* ══ MD Works Brand Tokens v1.0 ══════════════════════════ */
+        --md-black:      #0a0906;
+        --md-dark:       #110e09;
+        --md-surface:    #1a1610;
+        --md-panel:      #211c14;
+        --md-border:     #2c2619;
+        --md-border-lt:  #3d3526;
+        --md-faint:      #3d3526;
+        --md-gold-dk:    #7a5815;
+        --md-gold:       #c9943c;
+        --md-gold-lt:    #e8c87a;
+        --md-gold-pale:  #f5e4bb;
+        --md-gold-glow:  rgba(201,148,60,.12);
+        --md-cream:      #f0e6ce;
+        --md-muted:      #7a6d58;
+        --md-success:    #4caf7a;
+        --md-danger:     #c94c4c;
+        --md-info:       #4c8fc9;
+        --md-radius:     4px;
+        --md-radius-sm:  2px;
+        --md-radius-lg:  8px;
+
+        /* ── WorkClock variable aliases ────────────────────────── */
+        --bg:           var(--md-dark);
+        --surface:      var(--md-surface);
+        --surface-2:    #15120c;
+        --surface-3:    var(--md-panel);
+        --border:       var(--md-border);
+        --border-hi:    var(--md-border-lt);
+        --accent:       var(--md-gold);
+        --accent-dim:   var(--md-gold-glow);
+        --accent-glow:  rgba(201,148,60,.22);
+        --text:         var(--md-cream);
+        --text-muted:   var(--md-muted);
+        --text-body:    rgba(240,230,206,.78);
+        --text-dim:     #3d3526;
+        --success:      var(--md-success);
+        --success-dim:  rgba(76,175,122,.12);
+        --danger:       var(--md-danger);
+        --danger-dim:   rgba(201,76,76,.12);
+        --warning:      var(--md-gold-lt);
+        --warning-dim:  rgba(232,200,122,.12);
+        --info:         var(--md-info);
+        --r-sm:         var(--md-radius);
+        --r:            var(--md-radius-lg);
+        --r-lg:         var(--md-radius-lg);
+        --r-xl:         12px;
+        
+        /* ── Mobile-first spacing scale ── */
+        --spacing-xs:   0.25rem;
+        --spacing-sm:   0.5rem;
+        --spacing-md:   1rem;
+        --spacing-lg:   1.5rem;
+        --spacing-xl:   2rem;
+        --spacing-2xl:  2.5rem;
+    }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Raleway', sans-serif;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: var(--spacing-sm);
+        }
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            top: -20vh; left: 50%;
+            transform: translateX(-50%);
+            width: 80vw; height: 60vh;
+            background: radial-gradient(ellipse, rgba(201,148,60,.06) 0%, transparent 70%);
+            pointer-events: none; z-index: -1;
+        }
+
+        /* ── MAIN CONTENT CONTAINER ── */
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        /* ── CARD SHELL – MOBILE FIRST ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--r-xl);
+            box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.03);
+            padding: var(--spacing-md);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            /* Safe area support for notch phones */
+            padding-left: max(var(--spacing-md), env(safe-area-inset-left));
+            padding-right: max(var(--spacing-md), env(safe-area-inset-right));
+        }
+
+        /* ── LOGO / HEADER ── */
+        .app-icon {
+            width: 44px; height: 44px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin: 0 auto var(--spacing-md);
+            box-shadow: 0 6px 24px var(--accent-glow);
+        }
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            margin-bottom: var(--spacing-xs);
+            color: var(--md-gold-lt);
+            line-height: 1.1;
+        }
+        h1 span { color: var(--accent); }
+        .app-sub {
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        /* ── DIVIDER ── */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: var(--spacing-lg) 0;
+        }
+
+        /* ── REGISTRATION SECTION ── */
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: var(--spacing-md);
+            text-align: left;
+        }
+
+        .scanner-box {
+            background: #000;
+            border-radius: var(--r);
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-hi);
+            position: relative;
+            overflow: hidden;
+        }
+        .scanner-box::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(240,165,0,.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        video, canvas { 
+            width: 100%; 
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: var(--r-sm); 
+            background: #000; 
+            display: block; 
+            margin: 0 auto var(--spacing-md);
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+
+        .scanner-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            margin-bottom: var(--spacing-sm);
+        }
+        #regScanResult {
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.75rem;
+            min-height: 1.4rem;
+            color: var(--text-muted);
+            margin-top: var(--spacing-xs);
+            word-break: break-word;
+        }
+
+        textarea {
+            width: 100%;
+            padding: var(--spacing-sm);
+            background: var(--surface-3);
+            border: 1px solid var(--border-hi);
+            border-radius: var(--r-sm);
+            color: var(--text);
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.75rem;
+            resize: vertical;
+            min-height: 80px;
+            outline: none;
+            transition: border-color .18s, box-shadow .18s;
+            margin: var(--spacing-md) 0 var(--spacing-sm);
+            /* Better touch interaction */
+            -webkit-appearance: none;
+            -webkit-user-zoom: none;
+        }
+        textarea:focus { 
+            border-color: var(--accent); 
+            box-shadow: 0 0 0 3px var(--accent-dim); 
+        }
+        textarea::placeholder { color: var(--text-muted); }
+
+        /* ── BUTTONS ── MOBILE FIRST ── */
+        button {
+            font-family: 'Raleway', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--r-sm);
+            border: none;
+            cursor: pointer;
+            transition: opacity .15s, transform .1s, box-shadow .15s;
+            /* Touch-friendly minimum size */
+            min-height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            -webkit-appearance: none;
+        }
+        button:active { 
+            transform: scale(0.98);
+            opacity: 1; 
+        }
+        @media (hover: hover) {
+            button:hover  { opacity: .88; transform: translateY(-1px); }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--md-gold-dk), var(--md-gold));
+            color: #000;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            width: 100%;
+        }
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border-hi);
+        }
+        .btn-secondary:hover { box-shadow: none; background: var(--surface-3); }
+
+        /* ── BIG CLOCK BUTTONS ── MOBILE FIRST ── */
+        .clock-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+        .btn-clock-in, .btn-clock-out {
+            min-height: 80px;
+            padding: var(--spacing-md) var(--spacing-sm);
+            border-radius: var(--r);
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: -.01em;
+            transition: background .18s, transform .1s, box-shadow .15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+        }
+        .btn-clock-in {
+            background: rgba(62,207,142,.15);
+            color: var(--success);
+            border: 1px solid rgba(62,207,142,.3);
+        }
+        .btn-clock-in:active { background: rgba(62,207,142,.25); box-shadow: 0 4px 20px rgba(62,207,142,.2); }
+        
+        .btn-clock-out {
+            background: var(--danger-dim);
+            color: var(--danger);
+            border: 1px solid rgba(240,80,96,.3);
+        }
+        .btn-clock-out:active { background: rgba(240,80,96,.22); box-shadow: 0 4px 20px rgba(240,80,96,.2); }
+
+        @media (hover: hover) {
+            .btn-clock-in:hover  { background: rgba(62,207,142,.25); box-shadow: 0 4px 20px rgba(62,207,142,.2); opacity: 1; }
+            .btn-clock-out:hover { background: rgba(240,80,96,.22); box-shadow: 0 4px 20px rgba(240,80,96,.2); opacity: 1; }
+        }
+
+        /* ── STATUS BADGE ── */
+        #clockStatus {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 100px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-xs);
+            word-break: break-word;
+        }
+
+        /* ── EMPLOYEE INFO ── */
+        #empInfo {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            word-break: break-word;
+        }
+
+        /* ── QR DISPLAY ── */
+        #qrArea {
+            margin: var(--spacing-lg) auto 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-md);
+            background: var(--surface-2);
+            border-radius: var(--r);
+            border: 1px solid var(--border);
+            min-height: 280px;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        #qrArea canvas {
+            border-radius: var(--r-sm);
+            padding: var(--spacing-md);
+            background: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,.4);
+            display: block;
+            width: 220px !important;
+            height: 220px !important;
+            border: 2px solid var(--border);
+        }
+
+        /* ── TOKEN TEXT ── */
+        .token-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            padding: var(--spacing-md);
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.65rem;
+            word-break: break-all;
+            color: var(--text-muted);
+            margin: var(--spacing-md) 0;
+            text-align: left;
+            line-height: 1.4;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        /* ── ACTION ROW ── MOBILE FIRST ── */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+            justify-content: center;
+            margin-top: var(--spacing-md);
+        }
+        .action-row button {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-xs);
+            font-size: 0.8rem;
+            min-height: 44px;
+        }
+
+        /* ── HINT ── */
+        .hint {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: var(--spacing-md);
+            line-height: 1.6;
+            text-align: center;
+        }
+        .hint code {
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.65rem;
+            background: var(--surface-2);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            color: var(--accent);
+            display: inline-block;
+            word-break: break-word;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding: var(--spacing-lg) var(--spacing-md);
+            border-top: 1px solid var(--border);
+            margin-top: var(--spacing-lg);
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            width: 100%;
+            box-sizing: border-box;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        footer > div:first-child {
+            font-family: 'Cinzel', serif;
+            font-size: 0.7rem;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--md-gold-dk);
+            margin-bottom: var(--spacing-sm);
+            word-wrap: break-word;
+        }
+
+        footer > div:last-child {
+            font-family: 'Syne Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: .08em;
+            color: var(--text-muted);
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        /* ── TABLET & UP (640px) ── */
+        @media (min-width: 640px) {
+            body {
+                padding: var(--spacing-lg);
+            }
+            
+            .card {
+                padding: var(--spacing-xl);
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .section-title {
+                font-size: 0.95rem;
+                text-align: center;
+            }
+
+            .scanner-btns {
+                display: flex;
+                gap: var(--spacing-md);
+            }
+
+            .action-row {
+                grid-template-columns: 1fr 1fr;
+                gap: var(--spacing-md);
+            }
+
+            .clock-buttons {
+                gap: var(--spacing-lg);
+            }
+
+            .btn-clock-in, .btn-clock-out {
+                min-height: 100px;
+                font-size: 1rem;
+            }
+
+            button {
+                font-size: 0.9rem;
+                padding: var(--spacing-md) var(--spacing-lg);
+            }
+
+            .hint {
+                font-size: 0.75rem;
+            }
+
+            /* Footer on tablet+ */
+            footer {
+                padding: var(--spacing-2xl) var(--spacing-lg);
+            }
+
+            footer > div:first-child {
+                font-size: 0.75rem;
+                letter-spacing: .15em;
+            }
+
+            footer > div:last-child {
+                font-size: 0.6rem;
+                letter-spacing: .1em;
+            }
+        }
+
+        /* ── LANDSCAPE ORIENTATION ── */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .card {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            .clock-buttons {
+                margin: var(--spacing-md) 0;
+            }
+
+            .btn-clock-in, .btn-clock-out {
+                min-height: 60px;
+                font-size: 0.8rem;
+                padding: var(--spacing-sm);
+            }
+
+            h1 {
+                font-size: 1.2rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            .app-sub {
+                margin-bottom: var(--spacing-md);
+            }
+
+            footer {
+                padding: var(--spacing-md);
+            }
+
+            footer > div:first-child {
+                font-size: 0.65rem;
+                margin-bottom: var(--spacing-xs);
+            }
+
+            footer > div:last-child {
+                font-size: 0.5rem;
+                line-height: 1.3;
+            }
+        }
+
+        /* ── DARK MODE (respects system preference) ── */
+        @media (prefers-color-scheme: dark) {
+            body {
+                color-scheme: dark;
+            }
+        }
+
+        /* ── REDUCED MOTION ── */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="content-wrapper">
+    <div class="card" id="app">
+
+        <div class="app-icon">⏱</div>
+        <h1>Work<span>Clock</span></h1>
+        <div class="app-sub">Employee Time Clock</div>
+
+        <!-- ====== REGISTRATION ====== -->
+        <div id="registrationSection">
+            <div class="section-title">Register with Admin QR</div>
+            <div class="scanner-box">
+                <video id="scannerVideo" width="100%"></video>
+                <canvas id="scannerCanvas" style="display:none;"></canvas>
+                <div class="scanner-btns">
+                    <button id="startRegScannerBtn" class="btn-primary">📷 Scan</button>
+                    <button id="stopRegScannerBtn" class="btn-secondary">⏹ Stop</button>
+                </div>
+                <div id="regScanResult"></div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-title" style="font-size:0.8rem;color:var(--text-muted);font-weight:500;">Or paste registration text from admin</div>
+            <textarea id="regInput" placeholder="EMPREG:E100|...salt..." aria-label="Registration code input"></textarea>
+            <button id="registerBtn" class="btn-primary">📲 Register</button>
+
+            <p class="hint">Ask your admin for the registration QR or text starting with <code>EMPREG:</code></p>
+        </div>
+
+        <!-- ====== MAIN CLOCK ====== -->
+        <div id="mainSection" style="display:none;">
+            <div id="empInfo"></div>
+            <div id="clockStatus">⚪ Not clocked in</div>
+
+            <div class="clock-buttons">
+                <button id="clockInBtn" class="btn-clock-in" aria-label="Clock in"><span>🟢</span><span>Clock In</span></button>
+                <button id="clockOutBtn" class="btn-clock-out" aria-label="Clock out"><span>🔴</span><span>Clock Out</span></button>
+            </div>
+
+            <div id="qrArea"></div>
+            <div id="tokenText" class="token-box" style="display:none;"></div>
+
+            <div class="action-row">
+                <button id="copyTokenBtn" class="btn-secondary">📋 Copy</button>
+                <button id="logoutBtn" class="btn-secondary">🚪 Logout</button>
+            </div>
+
+            <p class="hint">Show the QR code to the admin's scanner to record your punch.<br>Each QR is valid for <strong style="color:var(--accent)">5 minutes</strong> only.</p>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+  <div>✦ MD Works ✦</div>
+  <div>Morney Deetlefs<br>South Africa<br>Builder of useful things</div>
+</footer>
+
+<script>
+    let storedEmp = null;
+
+    function saveEmployee(emp) { localStorage.setItem('wc_employee', JSON.stringify(emp)); storedEmp = emp; }
+    function clearEmployee()   { localStorage.removeItem('wc_employee'); storedEmp = null; }
+
+    async function generateToken() {
+        if(!storedEmp) return null;
+        let timestamp = new Date().toISOString();
+        let message   = `${storedEmp.id}|${timestamp}`;
+        let encoder   = new TextEncoder();
+        let keyMaterial = await crypto.subtle.importKey('raw', encoder.encode(storedEmp.salt), {name:'HMAC', hash:'SHA-256'}, false, ['sign']);
+        let signature = await crypto.subtle.sign('HMAC', keyMaterial, encoder.encode(message));
+        let hmac = btoa(String.fromCharCode(...new Uint8Array(signature)));
+        return `${storedEmp.id}|${timestamp}|${hmac}`;
+    }
+
+    async function showQR(token) {
+        let qrDiv = document.getElementById('qrArea');
+        qrDiv.innerHTML = '';
+        
+        try {
+            // Check if qrcode library is loaded
+            if (typeof qrcode !== 'function') {
+                throw new Error('QRCode library not loaded');
+            }
+            
+            // Create QR code instance with type 5 (instead of 0)
+            var qr = new qrcode(5, 'M');
+            qr.addData(token);
+            qr.make(false);
+            
+            // Create canvas element
+            var canvas = document.createElement('canvas');
+            var moduleCount = qr.getModuleCount();
+            var cellSize = 200 / moduleCount; // Size each module
+            
+            canvas.width = 200;
+            canvas.height = 200;
+            
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, 200, 200);
+            ctx.fillStyle = 'black';
+            
+            // Draw each module
+            for (var row = 0; row < moduleCount; row++) {
+                for (var col = 0; col < moduleCount; col++) {
+                    if (qr.isDark(row, col)) {
+                        ctx.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+                    }
+                }
+            }
+            
+            // Apply styles
+            canvas.style.display = 'block';
+            canvas.style.margin = '0 auto';
+            canvas.style.border = '2px solid var(--border)';
+            canvas.style.borderRadius = '4px';
+            canvas.style.backgroundColor = 'white';
+            
+            qrDiv.appendChild(canvas);
+            console.log('✅ QR code generated successfully');
+            
+            // Show token
+            let box = document.getElementById('tokenText');
+            box.textContent = token;
+            box.style.display = 'block';
+            
+            // Scroll into view
+            setTimeout(() => {
+                qrDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 150);
+        } catch(err) {
+            console.error('❌ QR generation error:', err);
+            qrDiv.innerHTML = '<span style="color:var(--danger); padding: 20px;">❌ Error: ' + err.message + '</span>';
+        }
+    }
+
+    async function clockIn() {
+        let token = await generateToken();
+        if(token) {
+            showQR(token);
+            document.getElementById('clockStatus').innerHTML = '<span style="color:var(--success)">✅ Clocked IN — show QR to admin</span>';
+        }
+    }
+    async function clockOut() {
+        let token = await generateToken();
+        if(token) {
+            showQR(token);
+            document.getElementById('clockStatus').innerHTML = '<span style="color:var(--danger)">🔴 Clocked OUT — show QR to admin</span>';
+        }
+    }
+
+    function register(regText) {
+        if(regText.startsWith('EMPREG:')) {
+            let content = regText.substring(7);
+            let parts   = content.split('|');
+            if(parts.length === 2) {
+                let empId = parts[0];
+                let salt  = parts[1];
+                saveEmployee({id: empId, salt});
+                document.getElementById('registrationSection').style.display = 'none';
+                document.getElementById('mainSection').style.display = 'block';
+                document.getElementById('empInfo').innerHTML = `✅ Registered as <strong>${empId}</strong>`;
+                return true;
+            }
+        }
+        alert("Invalid registration code. Should start with EMPREG:ID|SALT");
+        return false;
+    }
+
+    // QR Scanner for registration
+    let scannerActive = false;
+    const video  = document.getElementById('scannerVideo');
+    const canvas = document.getElementById('scannerCanvas');
+    const ctx    = canvas.getContext('2d');
+
+    async function startRegScanner() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    facingMode: "environment",
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                } 
+            });
+            video.srcObject = stream;
+            await video.play();
+            scannerActive = true;
+            requestAnimationFrame(scanFrame);
+        } catch(err) {
+            alert("Camera access denied. Please paste the registration text instead.");
+            console.error("Camera error:", err);
+        }
+    }
+    function scanFrame() {
+        if(!scannerActive) return;
+        if(video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width  = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            let imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            let code = jsQR(imageData.data, canvas.width, canvas.height);
+            if(code) {
+                scannerActive = false;
+                if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+                let text = code.data;
+                if(text.startsWith('EMPREG:')) {
+                    register(text);
+                    document.getElementById('regScanResult').innerHTML = '<span style="color:var(--success)">✅ Registration successful!</span>';
+                } else {
+                    document.getElementById('regScanResult').innerHTML = '<span style="color:var(--danger)">❌ Not a valid registration QR</span>';
+                }
+            }
+        }
+        if(scannerActive) requestAnimationFrame(scanFrame);
+    }
+
+    document.getElementById('startRegScannerBtn').onclick = startRegScanner;
+    document.getElementById('stopRegScannerBtn').onclick  = () => {
+        if(video.srcObject) video.srcObject.getTracks().forEach(t=>t.stop());
+        scannerActive = false;
+        document.getElementById('regScanResult').innerHTML = '';
+    };
+    document.getElementById('registerBtn').onclick = () => {
+        let text = document.getElementById('regInput').value.trim();
+        if(text) register(text);
+    };
+    document.getElementById('clockInBtn').onclick  = clockIn;
+    document.getElementById('clockOutBtn').onclick = clockOut;
+    document.getElementById('copyTokenBtn').onclick = () => {
+        let t = document.getElementById('tokenText').textContent;
+        if(t) {
+            navigator.clipboard.writeText(t).then(() => {
+                document.getElementById('copyTokenBtn').textContent = '✅ Copied!';
+                setTimeout(() => { document.getElementById('copyTokenBtn').textContent = '📋 Copy'; }, 2000);
+            });
+        }
+    };
+    document.getElementById('logoutBtn').onclick = () => { clearEmployee(); location.reload(); };
+
+    // Load saved employee
+    let saved = localStorage.getItem('wc_employee');
+    if(saved) {
+        storedEmp = JSON.parse(saved);
+        document.getElementById('registrationSection').style.display = 'none';
+        document.getElementById('mainSection').style.display = 'block';
+        document.getElementById('empInfo').innerHTML = `✅ Registered as <strong>${storedEmp.id}</strong>`;
+    } else {
+        document.getElementById('registrationSection').style.display = 'block';
+        document.getElementById('mainSection').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
